@@ -1,0 +1,16 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# NORTH backups exported from the app — these contain personal records
+north-backup-*.json
+north-raw-*.json
+
+# Local scratch
+node_modules/
+dist/
+*.log

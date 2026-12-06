@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Shell scripts must keep LF endings or they will not run on macOS/Linux.
+*.sh text eol=lf
+
+# Batch files need CRLF to be parsed reliably by cmd.exe.
+*.bat text eol=crlf
+
+*.webp binary
