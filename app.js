@@ -656,7 +656,7 @@
   function settings(){
     const rescue=(()=>{ try{ return !!localStorage.getItem(RESCUE_KEY); }catch(e){ return false; } })();
     openModal('Settings & data', `
-      <p class="micro" style="line-height:1.7;margin:5px 0 15px">Your records are stored in this browser, on this device. Export a backup regularly — especially before clearing browser data, switching browsers, or replacing these files.</p>
+      <p class="micro" style="line-height:1.7;margin:5px 0 15px">Records are kept in this browser and, once you are signed in, in your own sync store so every device agrees. Export a backup regularly all the same — especially before clearing browser data.</p>
       <div class="field-wrap"><label class="field-label" for="setting-name">Display name</label><input class="field" id="setting-name" value="${esc(state.settings.name||'Neo')}"></div>
       <div class="row" style="flex-wrap:wrap;margin:15px 0"><button class="btn btn-primary" type="button" data-action="export">⇩ Export backup</button><button class="btn" type="button" data-action="import-backup">⇧ Import backup</button></div>
       <div class="rule"></div>
@@ -934,7 +934,7 @@
         <div class="north-auth-brand"><span class="north-brand-mark">${MARK_SVG}</span>
           <span class="north-brand-text"><strong>NORTH.</strong><small>PERSONAL SYSTEM</small></span></div>
         ${body}
-        <p class="north-auth-fine">Your records stay in this browser, on this device. Signing in controls who can open this deployment — it does not move your workspace between devices.</p>
+        <p class="north-auth-fine">Sign in with the same address on each device and they all show one workspace. Your records are also kept in this browser, so NORTH keeps working when you are offline.</p>
       </section>
     </div>`;
   }
@@ -1007,7 +1007,7 @@
   }
 
   function signOut(){
-    if(!confirm('Sign out of NORTH on this device? Your records stay in this browser.')) return;
+    if(!confirm('Sign out of NORTH on this device? Synced records stay in your account, and this browser keeps its own copy.')) return;
     writeToken('');
     clearBase();
     auth = { mode:'login', email:'', stage:'email', busy:false, error:'', notice:'' };
