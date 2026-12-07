@@ -55,7 +55,7 @@
     const journal=[{id:uid('j'),title:'A clean start',body:'Today I am setting up a system that helps me focus on what matters. The point is not to fill every hour, but to make steady progress on work that means something.',date:today,tags:['reflection','beginning'],updated:Date.now()}];
     const assignments=[{id:uid('a'),title:'Mathematics practice set',subject:'sub-math',due:addDays(2),status:'In progress',type:'Assignment'},{id:uid('a'),title:'Mechanics revision',subject:'sub-physics',due:addDays(4),status:'Not started',type:'Revision'},{id:uid('a'),title:'Programming concepts review',subject:'sub-cs',due:addDays(7),status:'Not started',type:'Study task'}];
     const exams=[{id:uid('e'),title:'Mathematics assessment',subject:'sub-math',date:addDays(16)},{id:uid('e'),title:'Physics assessment',subject:'sub-physics',date:addDays(25)}];
-    return {version:SCHEMA_VERSION,page:'home',projects:[p1,p2,p3],tasks,subjects,assignments,exams,habits,habitChecks:{},goals,journal,selectedProject:p1.id,selectedGoal:goals[0].id,selectedJournal:journal[0].id,sessions:[],knowledge:[{id:uid('k'),title:'Research principles',type:'Note',body:'Write down assumptions, keep experiments reproducible, and distinguish results from interpretation.',tags:['research'],date:today}],inbox:[],bigThree:tasks.slice(0,3).map(t=>t.id),attentionChecks:[],reviewNotes:{},settings:{name:'Neo',theme:'dark'}};
+    return {version:SCHEMA_VERSION,pristine:true,page:'home',projects:[p1,p2,p3],tasks,subjects,assignments,exams,habits,habitChecks:{},goals,journal,selectedProject:p1.id,selectedGoal:goals[0].id,selectedJournal:journal[0].id,sessions:[],knowledge:[{id:uid('k'),title:'Research principles',type:'Note',body:'Write down assumptions, keep experiments reproducible, and distinguish results from interpretation.',tags:['research'],date:today}],inbox:[],bigThree:tasks.slice(0,3).map(t=>t.id),attentionChecks:[],reviewNotes:{},settings:{name:'Neo',theme:'dark'}};
   }
 
   /* Bring any saved or imported workspace up to the current shape.
@@ -95,6 +95,7 @@
 
     const migrated={
       version:SCHEMA_VERSION,
+      ...(incoming.pristine?{pristine:true}:{}),
       page:asText(incoming.page)||'home',
       projects, tasks,
       subjects:records(incoming.subjects,'sub').map((s,i)=>({...s,name:asText(s.name)||'Untitled subject',code:asText(s.code),grade:asText(s.grade),target:asText(s.target),color:asText(s.color)||['#ffebc1','#ffc99e','#f58a91','#bfd9d8'][i%4],topics:records(s.topics,'topic').map(t=>({...t,title:asText(t.title),level:asText(t.level)||'Learning'}))})),
@@ -154,7 +155,11 @@
     root.innerHTML=`<div class="toast">${esc(message)}</div>`;
     clearTimeout(toast._t);toast._t=setTimeout(()=>root.innerHTML='',2600);
   }
-  function save(){persist();}
+  function save(){
+    /* The starter workspace stops being disposable as soon as it is edited. */
+    if(state.pristine){ delete state.pristine; }
+    persist(); scheduleSync();
+  }
   function projectById(id){return state.projects.find(p=>p.id===id)}
   function subjectById(id){return state.subjects.find(s=>s.id===id)}
   function taskById(id){return state.tasks.find(t=>t.id===id)}
@@ -216,6 +221,7 @@
             <div class="north-header-actions">
               <button class="north-header-button" data-action="quick-capture" title="Quick capture (Ctrl + Shift + K)" aria-label="Quick capture">＋</button>
               <button class="north-header-button" data-action="open-reminders" title="Reminders" aria-label="Reminders">♧${remindersDue()?`<i class="north-dot"></i>`:''}</button>
+              <button class="north-header-button north-sync-badge" id="sync-badge" data-action="sync-now" title="Sync">◌</button>
               <button class="north-header-button" data-action="export" title="Export backup" aria-label="Export backup">⇩</button>
               <button class="north-header-button north-settings-button" data-action="settings" title="Settings and data" aria-label="Settings and data">⚙</button>
               <button class="north-profile" data-action="settings" title="Settings and data" aria-label="Settings and data">${esc((state.settings.name||'N').slice(0,1).toUpperCase())}</button>
@@ -253,6 +259,7 @@
     const app=$('#app');
     try {
       app.innerHTML=renderShell((PAGES[state.page]||renderHome)());
+      paintSyncBadge();
     } catch(error){
       console.error('NORTH render failed',error);
       try { app.innerHTML=renderRecovery(error); }
@@ -655,6 +662,8 @@
       <div class="rule"></div>
       <dl class="north-settings-facts"><dt>Workspace</dt><dd>${plural(state.tasks.length,'task')} · ${plural(state.projects.length,'project')} · ${plural(state.journal.length,'journal entry','journal entries')}</dd><dt>Format</dt><dd>Schema v${SCHEMA_VERSION}</dd></dl>
       ${rescue?`<p class="micro" style="color:#e6c88a;margin:10px 0 0">Unreadable data from an earlier session is still stored under the key <code>north_personal_os_rescue</code>.</p>`:''}
+      <dl class="north-settings-facts"><dt>Sync</dt><dd id="sync-detail">${esc(syncSummary())}</dd></dl>
+      ${syncEnabled()?'<button class="btn" type="button" data-action="sync-now" style="margin-top:12px">↻ Sync now</button>':''}
       <div class="north-settings-danger">
         ${isLocalHost()?'':'<button class="btn" type="button" data-action="sign-out">Sign out on this device</button>'}
         <button class="btn north-recovery-danger" type="button" data-action="reset-app">Reset application data</button>
@@ -741,6 +750,12 @@
       case 'import-backup':{const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',()=>{if(input.files?.[0]){closeModal();importData(input.files[0]);}});input.click();break;}
       case 'reset-app':if(confirm('This replaces all NORTH data in this browser with a fresh starter workspace, and cannot be undone. Export a backup first if you need your current data.')){state=seedData();save();closeModal();render();toast('Starter workspace restored.');}break;
       case 'open-reminders':openReminders();break;
+      case 'sync-now':{
+        if(!syncEnabled()){ toast(isLocalHost()?'Sync needs a signed-in deployment. Open your NORTH web address instead.':'Sign in to sync.'); break; }
+        clearTimeout(sync.timer);
+        runSync().then(()=>{ const d=$('#sync-detail'); if(d) d.textContent=syncSummary(); });
+        break;
+      }
       case 'auth-mode':auth.mode=target.dataset.mode;auth.error='';auth.notice='';paintAuth();break;
       case 'auth-back':auth.stage='email';auth.error='';auth.notice='';paintAuth();break;
       case 'auth-resend':{
@@ -960,7 +975,13 @@
     try { r = await authApi('verify', { email:auth.email, code }); }
     catch(err){ auth.busy = false; auth.error = 'Could not reach the sign-in service.'; paintAuth(); return; }
     auth.busy = false;
-    if(r.ok && r.data.token){ writeToken(r.data.token); startWorkspace(); return; }
+    if(r.ok && r.data.token){
+      writeToken(r.data.token);
+      clearBase();            // a fresh sign-in has no agreed copy yet
+      startWorkspace();
+      runSync();
+      return;
+    }
     auth.error = r.data.message || 'That code is not right.';
     paintAuth();
   }
@@ -988,12 +1009,250 @@
   function signOut(){
     if(!confirm('Sign out of NORTH on this device? Your records stay in this browser.')) return;
     writeToken('');
+    clearBase();
     auth = { mode:'login', email:'', stage:'email', busy:false, error:'', notice:'' };
     paintAuth();
   }
 
+
+  /* ---------------------------------------------------------------------
+     Workspace sync.
+
+     One account, one workspace, every signed-in device. The whole workspace
+     travels as a single document; the store keeps a version number and refuses
+     a write built on a stale one, so two devices cannot overwrite each other.
+
+     When a write is refused the client does a three-way merge between the copy
+     it last agreed with the server, its own copy, and the stored one. That is
+     what makes an edit made offline on a phone survive an edit made meanwhile
+     on a laptop, instead of whichever device synced last simply winning.
+
+     Page and selection state stay on the device — only records travel.
+     --------------------------------------------------------------------- */
+  const SYNC_BASE_KEY = 'north_sync_base';
+  const SYNCED_KEYS = ['projects','tasks','subjects','assignments','exams','habits',
+                       'habitChecks','goals','journal','sessions','knowledge','inbox',
+                       'bigThree','attentionChecks','reviewNotes','settings'];
+  const ID_COLLECTIONS = ['projects','tasks','subjects','assignments','exams','habits',
+                          'goals','journal','sessions','knowledge','inbox'];
+  /* Logs, never pruned by a merge: losing one is worse than keeping a stale one. */
+  const APPEND_ONLY = new Set(['sessions','attentionChecks']);
+
+  /* Key order must not count as a change, or a merge that only reshuffles an
+     object's keys reads as an edit and the two devices push at each other. */
+  function stable(v){
+    if(v===undefined) return 'undefined';
+    if(v===null||typeof v!=='object') return JSON.stringify(v);
+    if(Array.isArray(v)) return '['+v.map(stable).join(',')+']';
+    return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';
+  }
+  const eq = (a,b) => stable(a) === stable(b);
+  /* Same records, possibly listed in a different order. */
+  function sameContent(a,b){
+    const flat=(doc)=>{
+      const o={};
+      for(const k of SYNCED_KEYS){
+        const v=doc?doc[k]:undefined;
+        o[k]=(ID_COLLECTIONS.includes(k)&&Array.isArray(v))
+          ? [...v].sort((x,y)=>String(x&&x.id).localeCompare(String(y&&y.id)))
+          : v;
+      }
+      return o;
+    };
+    return stable(flat(a))===stable(flat(b));
+  }
+  const docOf = (src) => { const d={}; for(const k of SYNCED_KEYS) d[k]=src[k]; return d; };
+
+  function adoptDoc(doc){
+    state = migrate({ ...doc,
+      page: state.page,
+      selectedProject: state.selectedProject,
+      selectedGoal: state.selectedGoal,
+      selectedJournal: state.selectedJournal });
+    persist();
+  }
+
+  function mergeCollection(base, local, server, appendOnly){
+    const index = (arr) => { const m=new Map(); (arr||[]).forEach(x=>{ if(x&&x.id) m.set(x.id,x); }); return m; };
+    const B=index(base), L=index(local), S=index(server);
+    const out=[], seen=new Set();
+    for(const id of [...(local||[]).map(x=>x&&x.id), ...(server||[]).map(x=>x&&x.id)]){
+      if(!id || seen.has(id)) continue;
+      seen.add(id);
+      const b=B.get(id), l=L.get(id), s=S.get(id);
+      let pick=null;
+      if(l && s){
+        /* Changed on one side only: take that side. Changed on both: keep the
+           copy on the device doing the merge, and say so in the interface. */
+        pick = eq(l,s) ? l : (eq(b,l) ? s : l);
+      } else if(l){
+        pick = (b && eq(b,l) && !appendOnly) ? null : l;   // deleted on the server
+      } else if(s){
+        pick = (b && eq(b,s) && !appendOnly) ? null : s;   // deleted here
+      }
+      if(pick) out.push(pick);
+    }
+    return out;
+  }
+
+  /* day -> [habit ids]. A tick removed on either side stays removed. */
+  function mergeChecks(base, local, server){
+    const out={};
+    const days=new Set([...Object.keys(local||{}), ...Object.keys(server||{})]);
+    for(const day of days){
+      const b=new Set((base&&base[day])||[]), l=new Set((local&&local[day])||[]), s=new Set((server&&server[day])||[]);
+      const keep=[...new Set([...l,...s])].filter(id => !(b.has(id) && (!l.has(id) || !s.has(id))));
+      if(keep.length) out[day]=keep;
+    }
+    return out;
+  }
+
+  function mergeMap(base, local, server){
+    const out={};
+    const keys=new Set([...Object.keys(base||{}), ...Object.keys(local||{}), ...Object.keys(server||{})]);
+    for(const k of keys){
+      const b=base?base[k]:undefined, l=local?local[k]:undefined, s=server?server[k]:undefined;
+      const win = eq(l,s) ? l : (eq(b,l) ? s : l);
+      if(win !== undefined) out[k]=win;
+    }
+    return out;
+  }
+
+  function mergeDoc(base, local, server){
+    base = base || {}; local = local || {}; server = server || {};
+    const out={};
+    for(const k of SYNCED_KEYS){
+      if(ID_COLLECTIONS.includes(k)) out[k]=mergeCollection(base[k], local[k], server[k], APPEND_ONLY.has(k));
+      else if(k==='habitChecks') out[k]=mergeChecks(base[k], local[k], server[k]);
+      else if(k==='reviewNotes'||k==='settings') out[k]=mergeMap(base[k], local[k], server[k]);
+      else out[k] = eq(base[k],local[k]) ? server[k] : local[k];   // bigThree
+      if(out[k]===undefined) out[k]=local[k]!==undefined?local[k]:server[k];
+    }
+    return out;
+  }
+
+  const readBase = () => { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)) || {version:0,doc:null}; }
+                           catch(e){ return {version:0,doc:null}; } };
+  const writeBase = (b) => { try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(b)); } catch(e){} };
+  const clearBase = () => { try { localStorage.removeItem(SYNC_BASE_KEY); } catch(e){} };
+
+  let sync = { status:'off', message:'', at:0, timer:null, running:false, again:false };
+  const syncEnabled = () => !isLocalHost() && !!readToken();
+
+  function setSyncStatus(status, message=''){
+    sync.status=status; sync.message=message;
+    if(status==='synced') sync.at=Date.now();
+    paintSyncBadge();
+  }
+
+  const SYNC_LABEL = {
+    off:'Sync is off on a local address', idle:'Waiting to sync', syncing:'Syncing…',
+    synced:'Everything is synced', offline:'Offline — changes are saved on this device',
+    error:'Sync problem'
+  };
+  const SYNC_GLYPH = { off:'◌', idle:'◌', syncing:'◍', synced:'◉', offline:'◌', error:'⚠' };
+
+  function paintSyncBadge(){
+    const el=$('#sync-badge');
+    if(!el) return;
+    el.dataset.state=sync.status;
+    el.textContent=SYNC_GLYPH[sync.status]||'◌';
+    el.title=(sync.message||SYNC_LABEL[sync.status]||'')+' · click to sync now';
+    el.setAttribute('aria-label', sync.message||SYNC_LABEL[sync.status]||'Sync');
+  }
+
+  async function syncApi(method, body){
+    const res = await fetch('/api/sync', {
+      method,
+      headers: { 'Content-Type':'application/json', Authorization:'Bearer '+readToken() },
+      body: method==='GET' ? undefined : JSON.stringify(body||{})
+    });
+    let data={};
+    try { data=await res.json(); } catch(e){}
+    return { status:res.status, data };
+  }
+
+  async function runSync(){
+    if(!syncEnabled()) { setSyncStatus('off'); return; }
+    if(sync.running){ sync.again=true; return; }
+    sync.running=true;
+    setSyncStatus('syncing');
+    try {
+      for(let attempt=0; attempt<4; attempt++){
+        const g=await syncApi('GET');
+        if(g.status===401){ writeToken(''); clearBase(); setSyncStatus('error','Sign in again.'); paintAuth(); return; }
+        if(g.status!==200){ setSyncStatus('error', g.data.message||'Sync is unavailable.'); return; }
+
+        const server=g.data, base=readBase(), localDoc=docOf(state);
+        /* A device still showing the untouched starter workspace takes the account
+           as-is. Merging would fold a second set of sample records into real data. */
+        const takeServerWholesale = server.version>0 && state.pristine && !base.doc;
+        const merged = takeServerWholesale ? server.doc
+                     : server.version===0 ? localDoc
+                     : mergeDoc(base.doc, localDoc, server.doc);
+        const changedHere = !eq(merged, localDoc);
+        if(changedHere){ adoptDoc(merged); render(); }
+
+        if(server.version>0 && sameContent(merged, server.doc)){
+          /* Nothing to send. Take the stored copy verbatim so both devices
+             settle on one ordering instead of pushing reshuffles at each other. */
+          if(!eq(docOf(state), server.doc)){ adoptDoc(server.doc); render(); }
+          writeBase({version:server.version, doc:server.doc});
+          setSyncStatus('synced');
+          if(changedHere) toast('Updated from your other device.');
+          return;
+        }
+        const put=await syncApi('POST', { baseVersion:server.version, doc:merged });
+        if(put.status===200){
+          writeBase({version:put.data.version, doc:merged});
+          setSyncStatus('synced');
+          if(changedHere) toast('Merged changes from your other device.');
+          return;
+        }
+        if(put.status===202) continue;      // another device wrote first; merge again
+        setSyncStatus('error', put.data.message||'Sync failed.');
+        return;
+      }
+      setSyncStatus('error','Could not settle sync. Try again.');
+    } catch(err){
+      setSyncStatus('offline');
+    } finally {
+      sync.running=false;
+      if(sync.again){ sync.again=false; setTimeout(runSync, 400); }
+    }
+  }
+
+  function syncSummary(){
+    if(isLocalHost()) return 'Off — this is a local address. Open your NORTH web address on each device to sync.';
+    if(!readToken()) return 'Signed out.';
+    if(sync.status==='synced'){
+      const mins=Math.round((Date.now()-sync.at)/60000);
+      return mins<1 ? 'Up to date, just now.' : `Up to date, ${plural(mins,'minute')} ago.`;
+    }
+    if(sync.status==='syncing') return 'Syncing…';
+    if(sync.status==='offline') return 'Offline. Changes are saved here and will sync when you reconnect.';
+    if(sync.status==='error') return sync.message||'Sync problem.';
+    return 'Waiting to sync.';
+  }
+  function scheduleSync(delay=1600){
+    if(!syncEnabled()) return;
+    if(sync.status==='synced' && eq(docOf(state), readBase().doc)) return;   // nothing new
+    if(sync.status!=='syncing') setSyncStatus('idle');
+    clearTimeout(sync.timer);
+    sync.timer=setTimeout(runSync, delay);
+  }
+
   async function boot(){
-    if(isLocalHost() || await hasValidSession()){ startWorkspace(); return; }
+    if(isLocalHost() || await hasValidSession()){
+      startWorkspace();
+      if(syncEnabled()){
+        runSync();
+        /* Pick up anything the other device wrote while this tab was in the background. */
+        document.addEventListener('visibilitychange', () => { if(!document.hidden) scheduleSync(300); });
+        window.addEventListener('online', () => scheduleSync(300));
+      } else setSyncStatus('off');
+      return;
+    }
     auth.mode = readToken() ? 'login' : 'signup';
     paintAuth();
   }

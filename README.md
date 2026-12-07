@@ -4,7 +4,7 @@ A private, local-first personal workspace that runs entirely in your browser. Ta
 
 No subscription, no database, no telemetry. Your records are stored in your own browser, on your own machine.
 
-Run it locally and it opens straight away. [Deploy it](DEPLOY.md) and it asks for a one-time code emailed to you first.
+Run it locally and it opens straight away, offline. [Deploy it](DEPLOY.md) and you sign in with an emailed code — then the same workspace follows you across every device you sign in on.
 
 ## Run it
 
@@ -69,21 +69,23 @@ Across every screen there is a floating navigation bar, global search, and quick
 
 The first run creates a small starter workspace so the dashboards are not empty. Replace or delete those examples as you add your own.
 
-## Signing in
+## One account, every device
 
-Run from a local address and NORTH opens straight away. Deploy it to the web and it first asks for a one-time code emailed to you — see [DEPLOY.md](DEPLOY.md).
+Deploy NORTH and sign in with the same address on your laptop and your phone, and both show **the same workspace**. There is no password — you get a six-digit code by email. See [DEPLOY.md](DEPLOY.md) for the setup.
 
-| Shortcut | Action |
-| --- | --- |
-| Sign up | First time on a deployment: enter the address it is registered to |
-| Log in | Returning: same address, new code |
-| Sign out | **Settings & data → Sign out on this device** |
+Changes push as you make them and pull when a device comes back to the foreground. The circle in the top bar shows the state: filled when up to date, pulsing while syncing, dim when offline. Click it to sync now.
 
-The gate controls who can open your deployment. It is not encryption, and it does not sync anything: records stay in whichever browser you signed in from. Moving a workspace between devices means exporting a backup and importing it.
+Edits on two devices are **merged, not overwritten**. Add a task on your phone while it is offline, add another on your laptop, and you end up with both. Deletions travel too. The one case where a copy loses is editing the *same record* on both devices before either syncs — the device doing the merge keeps its own version and says so.
+
+**Settings & data → Sign out on this device** ends the session there. Your local records stay put.
+
+Run from a local address (`Run NORTH.bat`, `localhost`, `file://`) and NORTH skips sign-in **and sync** — a private, offline workspace on that machine alone. For one account across devices, open the deployed web address on each.
+
+It is a lock on the app, not encryption: anyone already in your browser profile can read the local copy.
 
 ## Your data
 
-Everything lives in this browser's `localStorage`, under the key `north_personal_os_v1`. Nothing is uploaded, and there is no telemetry.
+Records live in this browser's `localStorage`, under the key `north_personal_os_v1`. On a deployment they are also kept in your own sync store so your devices agree. There is no telemetry, and nobody else's deployment can read your workspace.
 
 - **Settings & data → Export backup** downloads a JSON file of everything.
 - **Settings & data → Import backup** restores one. Importing replaces the current workspace, and asks before it does.
@@ -91,7 +93,7 @@ Everything lives in this browser's `localStorage`, under the key `north_personal
 
 Some things worth knowing about browser storage:
 
-- It is tied to one browser profile and one address. Keep using the same browser and `http://127.0.0.1:8765` to see the same records.
+- Running locally, it is tied to one browser profile and one address: keep using the same browser and `http://127.0.0.1:8765` to see the same records. On a deployment, signing in is what ties them together instead.
 - Clearing site data, using a private window, or switching browser profiles will make your records unreachable.
 - **Export backups regularly.** It is the only copy that survives any of the above.
 
@@ -110,6 +112,8 @@ index.html     markup shell
 app.js         the entire application — state, migrations, rendering, events
 styles.css     the full visual system
 api/auth.js    serverless sign-in: emails a code, verifies it, issues a session
+api/sync.js    serverless workspace sync, with compare-and-set so devices cannot clobber
+api/_lib.js    shared session and store helpers
 assets/        wallpaper, mark, and icon, bundled so it works offline
 vercel.json    headers and caching for the deployed copy
 Run NORTH.bat  Windows launcher

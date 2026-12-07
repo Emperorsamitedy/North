@@ -580,3 +580,13 @@ body{
 #modal-root .progress{background:#2c342d}
 #modal-root .progress>span{background:#9eb789!important}
 #modal-root .micro{color:var(--north-muted)}
+
+/* ---- Sync status ------------------------------------------------------- */
+.north-sync-badge{font-size:13px;transition:color .2s}
+.north-sync-badge[data-state="synced"]{color:#9dba82}
+.north-sync-badge[data-state="syncing"]{color:#d8c98a;animation:north-sync-pulse 1.1s ease-in-out infinite}
+.north-sync-badge[data-state="offline"],.north-sync-badge[data-state="idle"]{color:#7b857a}
+.north-sync-badge[data-state="off"]{color:#5c655b}
+.north-sync-badge[data-state="error"]{color:#e0948f;border-color:#6d4a48}
+@keyframes north-sync-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.north-sync-badge[data-state="syncing"]{animation:none}}

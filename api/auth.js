@@ -1,8 +1,8 @@
 /* NORTH access gate.
  *
- * A single-user sign-in by emailed code. There is no database: codes are derived
- * from an HMAC of the address and the current time window, so the server can
- * verify one without ever having stored it.
+ * A single-user sign-in by emailed code. There is no table of codes: each one is
+ * derived from an HMAC of the address and the current time window, so the server
+ * can verify a code it never stored.
  *
  * Required environment variables
  *   NORTH_ALLOWED_EMAILS  comma-separated addresses allowed to sign in
@@ -11,55 +11,16 @@
  * Optional
  *   NORTH_MAIL_FROM       verified sender, e.g. "NORTH <north@yourdomain.com>"
  */
-const crypto = require('crypto');
+const lib = require('./_lib.js');
+const { hmac, sameString, normalise, allowed, issueSession, readSession, configured } = lib;
 
 const CODE_TTL_MS = 10 * 60 * 1000;   // a code covers its window and the one before it
-const SESSION_DAYS = 30;
 const MAX_ATTEMPTS = 8;               // per address, per cold start
 const attempts = new Map();
-
-const b64url = (buf) => Buffer.from(buf).toString('base64')
-  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const fromB64url = (s) => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
-const hmac = (secret, data) => crypto.createHmac('sha256', secret).update(data).digest();
-
-function sameString(a, b) {
-  const ba = Buffer.from(String(a)), bb = Buffer.from(String(b));
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
-
-const normalise = (email) => String(email || '').trim().toLowerCase();
-
-function allowed(email) {
-  const list = (process.env.NORTH_ALLOWED_EMAILS || '')
-    .split(',').map(normalise).filter(Boolean);
-  return list.length > 0 && list.includes(normalise(email));
-}
 
 function codeFor(email, secret, windowIndex) {
   const digest = hmac(secret, `code:${normalise(email)}:${windowIndex}`);
   return String(digest.readUInt32BE(0) % 1000000).padStart(6, '0');
-}
-
-function issueSession(email, secret) {
-  const payload = b64url(JSON.stringify({
-    email: normalise(email),
-    exp: Date.now() + SESSION_DAYS * 86400000
-  }));
-  return `${payload}.${b64url(hmac(secret, payload))}`;
-}
-
-function readSession(token, secret) {
-  const [payload, sig] = String(token || '').split('.');
-  if (!payload || !sig) return null;
-  if (!sameString(sig, b64url(hmac(secret, payload)))) return null;
-  try {
-    const data = JSON.parse(fromB64url(payload).toString('utf8'));
-    if (!data.exp || Date.now() > data.exp) return null;
-    if (!allowed(data.email)) return null;
-    return data;
-  } catch (e) { return null; }
 }
 
 async function sendCode(email, code) {
@@ -99,7 +60,7 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
 
-  if (!secret || !(process.env.NORTH_ALLOWED_EMAILS || '').trim()) {
+  if (!configured()) {
     return res.status(503).json({
       ok: false,
       error: 'not-configured',
