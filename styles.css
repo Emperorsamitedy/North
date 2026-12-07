@@ -188,7 +188,9 @@ body{background:radial-gradient(ellipse at 76% 0%,rgba(117,132,105,.12),transpar
 .north-floating-bar{pointer-events:auto;display:flex;flex-direction:column;gap:10px;padding:11px 14px 12px;border:1px solid rgba(230,237,222,.1);border-radius:18px;background:linear-gradient(180deg,rgba(17,22,18,.93),rgba(11,15,12,.9));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 48px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.04) inset}
 .north-bar-top{display:flex;align-items:center;gap:16px}
 .north-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:0;border:0;background:none;color:var(--north-text);text-align:left}
-.north-brand-mark{width:33px;height:33px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#d2dfb6,#83966b);color:#172016;font:700 21px Georgia,serif;box-shadow:0 5px 17px #9eb48622;flex-shrink:0}
+.north-brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(150deg,#1d242a,#12171c);border:1px solid #2b333b;box-shadow:0 5px 17px rgba(0,0,0,.35);flex-shrink:0;padding:4px}
+.north-mark{width:100%;height:100%;display:block;overflow:visible}
+.north-recovery-card .north-brand-mark{width:52px;height:52px;border-radius:15px;padding:7px}
 .north-brand-text strong{display:block;font-size:14px;letter-spacing:.09em;font-weight:700;line-height:1}
 .north-brand-text small{display:block;margin-top:3px;color:#758072;font:500 7px var(--mono);letter-spacing:.14em}
 .north-bar-nav{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;padding-top:9px;border-top:1px solid rgba(230,237,222,.07)}
@@ -385,7 +387,7 @@ body{background:radial-gradient(ellipse at 76% 0%,rgba(117,132,105,.12),transpar
 /* Responsive */
 @media(max-width:1250px){.north-home-layout{grid-template-columns:minmax(0,1fr) 255px}.north-home-primary{grid-template-columns:1fr 1fr}.north-schedule-widget{grid-column:1/-1}.north-home-bottom{grid-template-columns:1fr 1fr}.north-week-widget{grid-column:1/-1}.north-score-card{padding:13px 10px}.north-score-card strong{font-size:19px}}
 @media(max-width:980px){.north-brand-text{display:none}.north-home-layout{grid-template-columns:1fr}.north-home-side{grid-template-columns:repeat(2,minmax(0,1fr))}.north-activity-widget{grid-column:1/-1}.north-page-banner{min-height:135px}.north-banner-date{min-width:115px}.planner-grid{grid-template-columns:minmax(160px,.6fr) minmax(0,1.4fr)}.planner-right{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.planner-right>.planner-label{grid-column:1/-1}.analytics-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.north-bar-dock{padding:8px 10px 0}.north-floating-bar{padding:9px 10px;border-radius:14px;gap:0}.north-brand-text{display:none}.north-bar-top{gap:9px}.north-bar-toggle{display:grid}.north-bar-nav{display:none}.north-floating-bar.nav-open .north-bar-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:9px;overflow:visible}.north-floating-bar.nav-open .north-bar-link{width:100%;height:36px}.north-content-shell{padding:0 12px 25px}.north-search-wrap{flex:1;max-width:none;height:34px;padding:0 8px}.north-search-wrap kbd{display:none}.north-header-actions{gap:4px}.north-header-button{width:30px;height:30px;font-size:12px}.north-profile{display:none}.north-page-banner{min-height:116px;margin:10px 0 12px;padding:17px;border-radius:10px}.north-banner-copy h1{font-size:26px}.north-banner-copy p{font-size:9px}.north-banner-date{min-width:75px}.north-banner-date strong{font-size:19px}.north-banner-date span,.north-banner-date small{font-size:6px}.north-scoreboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.north-score-card{min-height:82px}.north-home-primary,.north-home-bottom{grid-template-columns:1fr}.north-schedule-widget,.north-week-widget{grid-column:auto}.north-home-side{grid-template-columns:1fr}.north-activity-widget{grid-column:auto}.north-panel{padding:13px}.north-task-stats{grid-template-columns:repeat(2,1fr)}.north-task-toolbar{align-items:flex-start;flex-direction:column}.north-task-actions{width:100%;flex-wrap:wrap}.north-task-actions .field{flex:1;min-width:130px}.north-task-list-head{display:none}.north-task-row{grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:11px}.north-task-project,.north-task-row>span:nth-of-type(2),.north-task-row>span:nth-of-type(3){display:none}.north-task-row .north-task-title{grid-column:2}.north-task-due{grid-column:2;font-size:7px}.north-task-row>span:has(.north-priority-pill){grid-column:3;grid-row:1}.north-task-status{grid-column:3;grid-row:2}.north-task-edit{display:none}.board-columns{grid-template-columns:repeat(3,minmax(230px,1fr));overflow-x:auto}.planner-grid{grid-template-columns:1fr}.planner-left,.planner-right{display:grid;grid-template-columns:1fr 1fr;gap:10px}.planner-right{grid-column:auto}.calendar-cell{min-height:49px;padding:4px}.exam-grid{grid-template-columns:1fr 1fr}.workspace-hero{grid-template-columns:1fr}.workspace-art{height:100px}.workspace-columns{grid-template-columns:1fr}.workspace-column{border-right:0;border-bottom:1px solid var(--north-line);padding:0 0 16px}.habit-layout{grid-template-columns:1fr;gap:12px}.journal-page{grid-template-columns:1fr!important;gap:10px!important}.journal-sidebar{max-height:230px;overflow:auto}.journal-editor{min-height:500px;padding:23px 18px!important}.journal-title-input{font-size:28px!important}.goal-header{flex-wrap:wrap}.goal-tools{margin-left:0;width:100%;flex-wrap:wrap}.goal-layout{grid-template-columns:1fr}.goal-cards{grid-template-columns:1fr 1fr}.focus-bottom{grid-template-columns:1fr}.library-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:repeat(2,1fr)}.review-grid{grid-template-columns:1fr}.north-main-content .app-frame{width:100%}}
+@media(max-width:700px){.north-bar-dock{padding:8px 10px 0}.north-floating-bar{padding:9px 10px;border-radius:14px;gap:0}.north-brand-text{display:none}.north-bar-top{gap:9px}.north-bar-toggle{display:grid}.north-bar-nav{display:none}.north-floating-bar.nav-open .north-bar-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:9px;overflow:visible}.north-floating-bar.nav-open .north-bar-link{width:100%;height:36px}.north-content-shell{padding:0 12px 25px}.north-search-wrap{flex:1;max-width:none;height:34px;padding:0 8px}.north-search-wrap kbd{display:none}.north-header-actions{gap:4px}.north-header-button{width:30px;height:30px;font-size:12px}.north-profile{display:none}.north-page-banner{min-height:116px;margin:10px 0 12px;padding:17px;border-radius:10px}.north-banner-copy h1{font-size:26px}.north-banner-copy p{font-size:9px}.north-banner-date{min-width:75px}.north-banner-date strong{font-size:19px}.north-banner-date span,.north-banner-date small{font-size:6px}.north-scoreboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.north-score-card{min-height:82px}.north-home-primary,.north-home-bottom{grid-template-columns:1fr}.north-schedule-widget,.north-week-widget{grid-column:auto}.north-home-side{grid-template-columns:1fr}.north-activity-widget{grid-column:auto}.north-panel{padding:13px}.north-task-stats{grid-template-columns:repeat(2,1fr)}.north-task-toolbar{align-items:flex-start;flex-direction:column}.north-task-actions{width:100%;flex-wrap:wrap}.north-task-actions .field{flex:1;min-width:130px}.north-task-list-head{display:none}.north-task-row{grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:11px}.north-task-project,.north-task-row>span:nth-of-type(2),.north-task-row>span:nth-of-type(3){display:none}.north-task-row .north-task-title{grid-column:2}.north-task-due{grid-column:2;font-size:7px}.north-task-row>span:has(.north-priority-pill){grid-column:3;grid-row:1}.north-task-status{grid-column:3;grid-row:2}.north-task-edit{display:none}.board-columns{grid-template-columns:repeat(3,minmax(230px,1fr));overflow-x:auto}.planner-grid{grid-template-columns:1fr}.planner-left,.planner-right{display:grid;grid-template-columns:1fr 1fr;gap:10px}.planner-right{grid-column:auto}.calendar-cell{min-height:49px;padding:4px}.exam-grid{grid-template-columns:1fr 1fr}.workspace-hero{grid-template-columns:1fr}.workspace-art{height:100px}.workspace-columns{grid-template-columns:1fr}.workspace-column{padding:13px}.habit-layout{grid-template-columns:1fr;gap:12px}.journal-page{grid-template-columns:1fr!important;gap:10px!important}.journal-sidebar{max-height:230px;overflow:auto}.journal-editor{min-height:500px;padding:23px 18px!important}.journal-title-input{font-size:28px!important}.goal-header{flex-wrap:wrap}.goal-tools{margin-left:0;width:100%;flex-wrap:wrap}.goal-layout{grid-template-columns:1fr}.goal-cards{grid-template-columns:1fr 1fr}.focus-bottom{grid-template-columns:1fr}.library-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:repeat(2,1fr)}.review-grid{grid-template-columns:1fr}.north-main-content .app-frame{width:100%}}
 @media(max-width:420px){.north-home-side{grid-template-columns:1fr}.north-task-stats{gap:6px}.north-task-stats article{padding:10px}.north-task-stats strong{font-size:21px}.north-banner-date{display:none}.goal-cards{grid-template-columns:1fr}.planner-left,.planner-right{grid-template-columns:1fr}.assignment-table-head,.assignment-row{grid-template-columns:1.3fr .8fr .8fr;font-size:8px}.assignment-row span:last-child,.assignment-table-head span:last-child{display:none}}
 .north-home-extra{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:stretch}
 .north-completed-list,.north-knowledge-list{display:grid;gap:2px;margin-top:10px}
@@ -448,7 +450,7 @@ body{
 .north-panel{background:linear-gradient(145deg,rgba(25,31,26,.91),rgba(14,19,16,.92))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .north-score-card{background:linear-gradient(145deg,rgba(27,33,28,.92),rgba(15,20,17,.92))!important}
 .north-module-toolbar,.north-inbox-toolbar{background:rgba(18,24,19,.91)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.north-inbox-card,.north-task-list,.board-column,.task-card,.planner-card,.workspace-column,.habit-panel,.goal-card,.focus-card,.journal-sidebar,.journal-editor{
+.north-inbox-card,.north-task-list,.board-column,.task-card,.workspace-column,.goal-card,.journal-sidebar,.journal-editor{
   background-color:rgba(18,24,20,.92)!important;
 }
 @media(max-width:700px){body{background-attachment:scroll!important;background-position:center top!important}}
@@ -489,3 +491,92 @@ body{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* ---- Card bleed guards -------------------------------------------------
+   A surface that paints its own background must also carry a card's radius and
+   padding, or it reads as a slab running past the edge of its container. The
+   workspace columns were tinted by the wallpaper layer while still styled as
+   bare dividers, which is what made them bleed over the page boundary. */
+.workspace-columns{align-items:start;gap:14px}
+.workspace-column{
+  border:1px solid var(--north-line);
+  border-right:1px solid var(--north-line);
+  border-radius:12px;
+  padding:15px;
+  min-height:0;
+  overflow:hidden;
+}
+.workspace-column h3{margin-top:0}
+/* a legacy divider rule stripped the border from the last column */
+.workspace-column:last-child{border:1px solid var(--north-line)}
+@media(max-width:700px){.workspace-column{padding:13px}}
+
+/* ---- Sign in / sign up ------------------------------------------------- */
+.north-auth{min-height:100vh;display:grid;place-items:center;padding:24px 18px}
+.north-auth-card{
+  width:min(430px,100%);padding:clamp(24px,4vw,36px);
+  border:1px solid var(--north-line-strong);border-radius:18px;
+  background:linear-gradient(170deg,rgba(24,30,25,.95),rgba(13,18,15,.96));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 26px 70px rgba(0,0,0,.55);
+}
+.north-auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:26px}
+.north-auth-brand .north-brand-mark{width:42px;height:42px;border-radius:13px;padding:5px}
+.north-auth-card h1{margin:0 0 9px;font:400 26px/1.15 Georgia,serif;color:var(--north-text)}
+.north-auth-sub{margin:0 0 22px;color:var(--north-muted);font-size:11.5px;line-height:1.75}
+.north-auth-sub b{color:#d6dece;font-weight:600}
+.north-auth-card .field-label{display:block;margin-bottom:7px}
+.north-auth-card .field{width:100%;background:#131a15;border:1px solid var(--north-line-strong);color:var(--north-text)}
+.north-auth-card .field:focus{border-color:#7f9470;outline:none}
+.north-auth-code{
+  font:600 25px/1 var(--mono);letter-spacing:.42em;text-align:center;
+  padding-top:14px;padding-bottom:14px;text-indent:.42em;
+}
+.north-auth-submit{width:100%;margin-top:18px;padding:12px;font-size:12px}
+.north-auth-error,.north-auth-notice{margin:11px 0 0;font-size:10.5px;line-height:1.6}
+.north-auth-error{color:#e8928f}
+.north-auth-notice{color:#a8c08f}
+.north-auth-foot{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;
+  margin-top:19px;padding-top:16px;border-top:1px solid var(--north-line);
+  color:var(--north-muted);font-size:10.5px;
+}
+.north-auth-link{border:0;background:none;color:#b7cb9d;font-size:10.5px;text-decoration:underline;text-underline-offset:3px;padding:2px}
+.north-auth-link:hover{color:#d2e2bb}
+.north-auth-link[disabled]{opacity:.5;text-decoration:none}
+.north-auth-fine{margin:20px 0 0;color:#6f7a6d;font-size:9.5px;line-height:1.7}
+.north-settings-danger{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:420px){
+  .north-auth-card{padding:22px 18px}
+  .north-auth-card h1{font-size:23px}
+  .north-auth-code{font-size:21px;letter-spacing:.3em;text-indent:.3em}
+}
+
+/* ---- Theme reach -------------------------------------------------------
+   The sage palette was only ever scoped to .north-main-content, so anything
+   rendered outside it — dialogs, the sign-in screen, the recovery screen —
+   fell back to the old violet theme. Apply it to those roots as well. */
+.north-auth .btn,.north-recovery .btn,#modal-root .btn{
+  border-color:var(--north-line-strong);color:#d8dfd1;background:rgba(255,255,255,.025);
+}
+.north-auth .btn:hover,.north-recovery .btn:hover,#modal-root .btn:hover{
+  background:#293228;border-color:#63755a;
+}
+.north-auth .btn-primary,.north-recovery .btn-primary,#modal-root .btn-primary{
+  background:#b7cb9d;border-color:#b7cb9d;color:#182016;
+}
+.north-auth .btn-primary:hover,.north-recovery .btn-primary:hover,#modal-root .btn-primary:hover{
+  background:#c8d9b1;border-color:#c8d9b1;
+}
+.north-auth .btn[disabled],#modal-root .btn[disabled]{opacity:.55;cursor:default}
+#modal-root .field,#modal-root input.field,#modal-root textarea.field,#modal-root select.field,
+.north-auth .field{background:#171e19;border-color:#364235;color:#e9eee4}
+#modal-root .field::placeholder,.north-auth .field::placeholder{color:#768071}
+#modal-root .field:focus,.north-auth .field:focus{border-color:#7f9470;outline:none}
+.north-auth .north-recovery-danger,#modal-root .north-recovery-danger{color:#ef9999;border-color:#8b5555;background:transparent}
+.north-auth .north-recovery-danger:hover,#modal-root .north-recovery-danger:hover{background:#2e1e1e;border-color:#b06868}
+#modal-root .tag,#modal-root .pill{background:#283228;color:#c1cbb7;border:1px solid #394637}
+#modal-root .progress{background:#2c342d}
+#modal-root .progress>span{background:#9eb789!important}
+#modal-root .micro{color:var(--north-muted)}

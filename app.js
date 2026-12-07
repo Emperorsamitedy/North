@@ -190,6 +190,8 @@
     };
     return map[state.page]||map.home;
   }
+  const MARK_SVG=`<svg class="north-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path fill="none" stroke="url(#north-mark-grad)" stroke-width="4.5" stroke-linecap="round" d="M84.47 31.05A35.36 35.36 0 1 1 16.33 30.45M20.33 21.46A35.36 35.36 0 0 1 80.3 21.46M49.65 91.11A36.01 36.01 0 0 1 86.15 32.7M14.48 32.7A36.01 36.01 0 0 1 50.98 91.11M49.6 8.79A53.92 53.92 0 0 1 68.13 34.3M68.43 68.51A53.92 53.92 0 0 1 48.84 95.47M32.5 34.3A53.92 53.92 0 0 1 51.03 8.79M51.79 95.47A53.92 53.92 0 0 1 32.2 68.51"/></svg>`;
+  const MARK_DEFS=`<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="north-mark-grad" x1="16" y1="6" x2="84" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f9a85c"/><stop offset=".3" stop-color="#f4762f"/><stop offset=".58" stop-color="#d03a56"/><stop offset=".82" stop-color="#8e3a6d"/><stop offset="1" stop-color="#6b3a6b"/></linearGradient></defs></svg>`;
   const NAV_ITEMS=[['home','⌂','Home'],['tasks','☑','Tasks'],['inbox','＋','Inbox'],['projects','◈','Projects'],['planner','▦','Academics'],['focus','◷','Focus'],['habits','✓','Habits'],['journal','▤','Journal'],['goals','◎','Goals'],['library','▱','Library'],['analytics','▥','Analytics'],['review','↗','Weekly review'],['overview','◫','Overview']];
   function navCount(page){
     if(page==='tasks')return state.tasks.filter(t=>t.status!=='done').length;
@@ -204,12 +206,12 @@
       const count=navCount(page);
       return `<button class="north-bar-link ${active===page?'active':''}" title="${label}" data-page="${page}" ${active===page?'aria-current="page"':''}><span class="north-bar-icon" aria-hidden="true">${icon}</span><span class="north-bar-label">${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
     }).join('');
-    return `<div class="north-app-shell">
+    return `${MARK_DEFS}<div class="north-app-shell">
       <a class="north-skip-link" href="#north-main">Skip to main content</a>
       <div class="north-bar-dock">
         <header class="north-floating-bar">
           <div class="north-bar-top">
-            <button class="north-brand" data-page="home" title="NORTH home"><span class="north-brand-mark" aria-hidden="true">N</span><span class="north-brand-text"><strong>NORTH.</strong><small>PERSONAL SYSTEM</small></span></button>
+            <button class="north-brand" data-page="home" title="NORTH home"><span class="north-brand-mark">${MARK_SVG}</span><span class="north-brand-text"><strong>NORTH.</strong><small>PERSONAL SYSTEM</small></span></button>
             <div class="north-search-wrap"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search tasks, projects, notes…" aria-label="Search your workspace" autocomplete="off"><kbd>CTRL K</kbd><div id="global-search-results" class="north-search-results hidden" role="listbox" aria-label="Search results"></div></div>
             <div class="north-header-actions">
               <button class="north-header-button" data-action="quick-capture" title="Quick capture (Ctrl + Shift + K)" aria-label="Quick capture">＋</button>
@@ -233,8 +235,8 @@
   /* One render failure must not leave a blank page the user cannot escape from,
      so the shell falls back to a screen that can still export and repair the data. */
   function renderRecovery(error){
-    return `<div class="north-recovery"><div class="north-recovery-card">
-      <span class="north-brand-mark" aria-hidden="true">N</span>
+    return `${MARK_DEFS}<div class="north-recovery"><div class="north-recovery-card">
+      <span class="north-brand-mark">${MARK_SVG}</span>
       <h1>NORTH could not draw this screen</h1>
       <p>Your saved records are still on this device. Download a copy before changing anything — the file can be imported again once the problem is fixed.</p>
       <pre>${esc(String(error&&error.message||error))}</pre>
@@ -653,7 +655,10 @@
       <div class="rule"></div>
       <dl class="north-settings-facts"><dt>Workspace</dt><dd>${plural(state.tasks.length,'task')} · ${plural(state.projects.length,'project')} · ${plural(state.journal.length,'journal entry','journal entries')}</dd><dt>Format</dt><dd>Schema v${SCHEMA_VERSION}</dd></dl>
       ${rescue?`<p class="micro" style="color:#e6c88a;margin:10px 0 0">Unreadable data from an earlier session is still stored under the key <code>north_personal_os_rescue</code>.</p>`:''}
-      <button class="btn north-recovery-danger" type="button" style="margin-top:14px" data-action="reset-app">Reset application data</button>`,
+      <div class="north-settings-danger">
+        ${isLocalHost()?'':'<button class="btn" type="button" data-action="sign-out">Sign out on this device</button>'}
+        <button class="btn north-recovery-danger" type="button" data-action="reset-app">Reset application data</button>
+      </div>`,
       [['close-modal','Close','btn'],['save-settings','Save settings','btn btn-primary']]);
   }
 
@@ -736,6 +741,18 @@
       case 'import-backup':{const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',()=>{if(input.files?.[0]){closeModal();importData(input.files[0]);}});input.click();break;}
       case 'reset-app':if(confirm('This replaces all NORTH data in this browser with a fresh starter workspace, and cannot be undone. Export a backup first if you need your current data.')){state=seedData();save();closeModal();render();toast('Starter workspace restored.');}break;
       case 'open-reminders':openReminders();break;
+      case 'auth-mode':auth.mode=target.dataset.mode;auth.error='';auth.notice='';paintAuth();break;
+      case 'auth-back':auth.stage='email';auth.error='';auth.notice='';paintAuth();break;
+      case 'auth-resend':{
+        auth.busy=true;auth.error='';auth.notice='';paintAuth();
+        requestCode(auth.email).then(r=>{
+          auth.busy=false;
+          if(r.ok) auth.notice='A new code is on its way.'; else auth.error=r.message;
+          paintAuth();
+        });
+        break;
+      }
+      case 'sign-out':signOut();break;
       case 'toggle-nav':{navOpen=!navOpen;const bar=$('.north-floating-bar');bar?.classList.toggle('nav-open',navOpen);target.setAttribute('aria-expanded',String(navOpen));break;}
       case 'export-raw':exportRaw();break;
       case 'recover-home':state.page='home';save();render();break;
@@ -828,9 +845,158 @@
     }
   });
 
-  if(startupNotice) setTimeout(()=>toast(startupNotice),400);
-  /* Write the migrated workspace back once, so an upgrade is not re-applied
-     (and re-announced) on every launch. */
-  try { if(!localStorage.getItem(STORE_KEY)||startupNotice) persist(); } catch(e){}
-  render();
+
+  /* ---------------------------------------------------------------------
+     Access gate.
+
+     A deployed copy of NORTH asks for an emailed code before it opens. This is
+     a lock on the interface, not encryption: records live in this browser's
+     localStorage, so the gate decides who may use this deployment and does not
+     protect data already on the device. A local address skips it entirely, so
+     running NORTH offline from your own machine still works.
+     --------------------------------------------------------------------- */
+  const SESSION_KEY = 'north_session_token';
+  const LOCAL_HOSTS = ['localhost','127.0.0.1','::1','[::1]',''];
+  const isLocalHost = () => LOCAL_HOSTS.includes(location.hostname)
+    || /\.(localhost|test)$/i.test(location.hostname)
+    || location.protocol === 'file:';
+  const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  let auth = { mode:'login', email:'', stage:'email', busy:false, error:'', notice:'' };
+
+  const readToken = () => { try { return localStorage.getItem(SESSION_KEY) || ''; } catch(e){ return ''; } };
+  const writeToken = (t) => { try { t ? localStorage.setItem(SESSION_KEY,t) : localStorage.removeItem(SESSION_KEY); } catch(e){} };
+
+  async function authApi(action, payload){
+    const res = await fetch('/api/auth?action=' + action, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload||{})
+    });
+    let data = {}, parsed = true;
+    try { data = await res.json(); } catch(e){ parsed = false; }
+    /* A plain static host answers /api/auth with 404 HTML rather than JSON,
+       which means the sign-in function was never deployed. */
+    if(!parsed && !res.ok) data = { message:'This deployment has no sign-in service. The /api/auth function is missing — see DEPLOY.md.' };
+    return { status:res.status, ok: res.ok && data.ok !== false, data };
+  }
+
+  function renderAuth(){
+    const signup = auth.mode === 'signup';
+    const codeStage = auth.stage === 'code';
+    const off = auth.busy ? 'disabled' : '';
+    const problem = auth.error ? `<p class="north-auth-error" role="alert">${esc(auth.error)}</p>` : '';
+    const note = auth.notice ? `<p class="north-auth-notice">${esc(auth.notice)}</p>` : '';
+    const body = codeStage ? `
+        <h1>Check your email</h1>
+        <p class="north-auth-sub">A six-digit code is on its way to <b>${esc(auth.email)}</b>. It is good for about ten minutes.</p>
+        <form id="auth-form" novalidate>
+          <label class="field-label" for="auth-code">Sign-in code</label>
+          <input class="field north-auth-code" id="auth-code" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="6" placeholder="000000" aria-label="Six digit sign-in code" ${off}>
+          ${problem}${note}
+          <button class="btn btn-primary north-auth-submit" type="submit" ${off}>${auth.busy ? 'Checking…' : 'Open NORTH'}</button>
+        </form>
+        <div class="north-auth-foot">
+          <button class="north-auth-link" type="button" data-action="auth-resend" ${off}>Send another code</button>
+          <button class="north-auth-link" type="button" data-action="auth-back">Use a different address</button>
+        </div>`
+      : `
+        <h1>${signup ? 'Set up NORTH' : 'Welcome back'}</h1>
+        <p class="north-auth-sub">${signup
+          ? 'NORTH is a private workspace for one person. Enter the address this workspace is registered to and we will send a code — there is no password to remember.'
+          : 'Enter your email and we will send a one-time code.'}</p>
+        <form id="auth-form" novalidate>
+          <label class="field-label" for="auth-email">Email address</label>
+          <input class="field" id="auth-email" type="email" autocomplete="email"
+                 placeholder="you@example.com" value="${esc(auth.email)}" ${off}>
+          ${problem}${note}
+          <button class="btn btn-primary north-auth-submit" type="submit" ${off}>${auth.busy ? 'Sending…' : 'Email me a code'}</button>
+        </form>
+        <div class="north-auth-foot">
+          <span>${signup ? 'Already set up?' : 'First time here?'}</span>
+          <button class="north-auth-link" type="button" data-action="auth-mode" data-mode="${signup ? 'login' : 'signup'}">${signup ? 'Log in' : 'Set it up'}</button>
+        </div>`;
+    return `${MARK_DEFS}<div class="north-auth">
+      <section class="north-auth-card">
+        <div class="north-auth-brand"><span class="north-brand-mark">${MARK_SVG}</span>
+          <span class="north-brand-text"><strong>NORTH.</strong><small>PERSONAL SYSTEM</small></span></div>
+        ${body}
+        <p class="north-auth-fine">Your records stay in this browser, on this device. Signing in controls who can open this deployment — it does not move your workspace between devices.</p>
+      </section>
+    </div>`;
+  }
+
+  function paintAuth(){
+    $('#app').innerHTML = renderAuth();
+    $('#auth-form')?.addEventListener('submit', onAuthSubmit);
+    setTimeout(() => $(auth.stage === 'code' ? '#auth-code' : '#auth-email')?.focus(), 30);
+  }
+
+  async function requestCode(email){
+    try {
+      const r = await authApi('request', { email });
+      return r.ok ? { ok:true } : { ok:false, message: r.data.message || 'The code could not be sent.' };
+    } catch(err){
+      return { ok:false, message:'Could not reach the sign-in service. Check your connection and try again.' };
+    }
+  }
+
+  async function onAuthSubmit(e){
+    e.preventDefault();
+    if(auth.busy) return;
+    auth.error = ''; auth.notice = '';
+    if(auth.stage === 'email'){
+      const email = ($('#auth-email')?.value || '').trim();
+      if(!EMAIL_RE.test(email)){ auth.error = 'That does not look like an email address.'; paintAuth(); return; }
+      auth.email = email; auth.busy = true; paintAuth();
+      const r = await requestCode(email);
+      auth.busy = false;
+      if(r.ok) auth.stage = 'code'; else auth.error = r.message;
+      paintAuth();
+      return;
+    }
+    const code = ($('#auth-code')?.value || '').replace(/\D/g,'');
+    if(code.length !== 6){ auth.error = 'Enter the six digits from the email.'; paintAuth(); return; }
+    auth.busy = true; paintAuth();
+    let r;
+    try { r = await authApi('verify', { email:auth.email, code }); }
+    catch(err){ auth.busy = false; auth.error = 'Could not reach the sign-in service.'; paintAuth(); return; }
+    auth.busy = false;
+    if(r.ok && r.data.token){ writeToken(r.data.token); startWorkspace(); return; }
+    auth.error = r.data.message || 'That code is not right.';
+    paintAuth();
+  }
+
+  async function hasValidSession(){
+    const token = readToken();
+    if(!token) return false;
+    try {
+      const r = await authApi('session', { token });
+      if(!r.ok) writeToken('');
+      return r.ok;
+    } catch(e){
+      /* Offline with a token already stored: open the workspace rather than
+         locking someone out of records that are on this device anyway. */
+      return true;
+    }
+  }
+
+  function startWorkspace(){
+    if(startupNotice) setTimeout(() => toast(startupNotice), 400);
+    try { if(!localStorage.getItem(STORE_KEY) || startupNotice) persist(); } catch(e){}
+    render();
+  }
+
+  function signOut(){
+    if(!confirm('Sign out of NORTH on this device? Your records stay in this browser.')) return;
+    writeToken('');
+    auth = { mode:'login', email:'', stage:'email', busy:false, error:'', notice:'' };
+    paintAuth();
+  }
+
+  async function boot(){
+    if(isLocalHost() || await hasValidSession()){ startWorkspace(); return; }
+    auth.mode = readToken() ? 'login' : 'signup';
+    paintAuth();
+  }
+
+  boot();
 })();

@@ -2,7 +2,9 @@
 
 A private, local-first personal workspace that runs entirely in your browser. Tasks, projects, academics, focus sessions, habits, journal, goals, and a knowledge library, in one dark charcoal-and-sage interface.
 
-No account. No API key. No subscription. No server doing the work. Your records are stored in your own browser, on your own machine.
+No subscription, no database, no telemetry. Your records are stored in your own browser, on your own machine.
+
+Run it locally and it opens straight away. [Deploy it](DEPLOY.md) and it asks for a one-time code emailed to you first.
 
 ## Run it
 
@@ -31,6 +33,10 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8765`. Any other static server works too — `npx serve`, `php -S 127.0.0.1:8765`, or the "Live Server" extension in VS Code.
+
+### On the web
+
+See **[DEPLOY.md](DEPLOY.md)** for deploying to Vercel, including the sign-in setup.
 
 Requires Python 3 (the launcher scripts try `py`, `python`, and `python3` in turn) or any equivalent static file server. Set `NORTH_PORT` before running `run-north.sh` to use a different port.
 
@@ -63,6 +69,18 @@ Across every screen there is a floating navigation bar, global search, and quick
 
 The first run creates a small starter workspace so the dashboards are not empty. Replace or delete those examples as you add your own.
 
+## Signing in
+
+Run from a local address and NORTH opens straight away. Deploy it to the web and it first asks for a one-time code emailed to you — see [DEPLOY.md](DEPLOY.md).
+
+| Shortcut | Action |
+| --- | --- |
+| Sign up | First time on a deployment: enter the address it is registered to |
+| Log in | Returning: same address, new code |
+| Sign out | **Settings & data → Sign out on this device** |
+
+The gate controls who can open your deployment. It is not encryption, and it does not sync anything: records stay in whichever browser you signed in from. Moving a workspace between devices means exporting a backup and importing it.
+
 ## Your data
 
 Everything lives in this browser's `localStorage`, under the key `north_personal_os_v1`. Nothing is uploaded, and there is no telemetry.
@@ -91,7 +109,9 @@ If NORTH ever fails to draw a screen, it shows a recovery page instead of a blan
 index.html     markup shell
 app.js         the entire application — state, migrations, rendering, events
 styles.css     the full visual system
-assets/        wallpaper and banner images, bundled so it works offline
+api/auth.js    serverless sign-in: emails a code, verifies it, issues a session
+assets/        wallpaper, mark, and icon, bundled so it works offline
+vercel.json    headers and caching for the deployed copy
 Run NORTH.bat  Windows launcher
 run-north.sh   macOS / Linux launcher
 ```

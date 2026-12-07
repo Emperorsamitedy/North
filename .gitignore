@@ -14,3 +14,8 @@ north-raw-*.json
 node_modules/
 dist/
 *.log
+
+# Local environment for `vercel dev`
+.env
+.env.local
+.vercel
