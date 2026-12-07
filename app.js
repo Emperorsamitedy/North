@@ -1000,7 +1000,17 @@
     }
   }
 
+  /* Jump-list shortcuts from the installed app arrive as ?go=<destination>. */
+  function applyLaunchIntent(){
+    let go='';
+    try { go=new URLSearchParams(location.search).get('go')||''; } catch(e){}
+    if(!go) return;
+    try { history.replaceState(null,'',location.pathname); } catch(e){}
+    if(go==='capture'){ setTimeout(quickCapture, 120); return; }
+    if(PAGES[go]) state.page=go;
+  }
   function startWorkspace(){
+    applyLaunchIntent();
     if(startupNotice) setTimeout(() => toast(startupNotice), 400);
     try { if(!localStorage.getItem(STORE_KEY) || startupNotice) persist(); } catch(e){}
     render();
