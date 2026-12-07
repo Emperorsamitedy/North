@@ -15,7 +15,6 @@ node_modules/
 dist/
 *.log
 
-# Local environment for `vercel dev`
-.env
-.env.local
+# Local Vercel state and credentials (OIDC token, project link)
 .vercel
+.env*
